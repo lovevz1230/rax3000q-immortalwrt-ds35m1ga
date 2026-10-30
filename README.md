@@ -6,7 +6,7 @@ CMCC RAX3000-QY QC.ZD.01 / IPQ5018 / DS35M1GA e5:21 / 256MiB RAM / 128MiB NAND l
 
 ## Included
 - Argon 3.1.1, selected as default theme.
-- OpenClash 0.48.002 with Firewall4 dependencies; disabled until user configuration.
+- OpenClash 0.48.002 with Firewall4 dependencies; both metacubexd and zashboard retained; disabled until user configuration.
 - Mihomo ARM64 1.19.33 in `/etc/openclash/core/clash_meta`, executable and NOT UPX packed.
 - Stable native NVMEM MACs from read-only TZPARAM 0x5d3830 (17 ASCII bytes):
   WAN eth0 base+0, LAN eth1 base+1, 2.4GHz base+2, 5GHz base+3.
@@ -21,7 +21,9 @@ Inputs and feeds are locked, not resolved from latest at build time. Full build 
 Manual Actions only; no Release publication, deployment or router connection.
 Actual factory UBI and sysupgrade contents must pass `scripts/verify_images.py`.
 Budget: 48MiB / 128KiB = 384 physical blocks; 4 UBI internal + 20 bad reserve;
-actual kernel/rootfs allocations must leave >=67 LEBs (>=8MiB raw data volume).
+actual kernel/rootfs allocations must leave >=25 LEBs (>=3MiB raw data volume).
+The user explicitly accepted this smaller data volume on 2026-10-31 and requested
+all components be retained, superseding the original 67-LEB / 8MiB target.
 UBIFS usable writable capacity is smaller. Additional bad blocks reduce the budget.
 Do not consider a build successful unless BUILD-STATUS.txt says OFFLINE VERIFIED.
 
@@ -57,10 +59,11 @@ inconsistent factory records explicitly report failure; this does not claim the 
 NVMEM driver rejects every invalid raw base before applying an index. No addresses
 are changed by the audit. Wi-Fi addresses and retained overrides need hardware checks.
 
-If actual capacity fails, the build may omit the optional alternate zashboard UI,
-keeping the default metacubexd, core and rule data, then rebuild images using the
-same compiled toolchain. Any trim is recorded in optional-trim.txt. If still too
-large, acceptance fails and candidates are quarantined as UNVERIFIED/DO NOT FLASH.
+No dashboards, core, rules or theme assets are trimmed. A measured capacity
+failure is a hard stop; candidates remain quarantined as UNVERIFIED/DO NOT FLASH.
+The expected complete image leaves about 3.03MiB raw data capacity. Actual UBIFS
+usable space will be smaller; core and large rule-database updates require a new
+firmware build rather than assuming the writable layer can hold replacements.
 
 Argon3 supplies its integrated settings and argon-config translation domain; the
 retired standalone luci-app-argon-config feed symlink is omitted to prevent duplicate
@@ -68,3 +71,7 @@ APK catalogs. Actual generated package metadata is checked before compilation.
 Ruby YJIT is disabled: OpenClash YAML processing retains the standard interpreter
 and avoids an unnecessary Rust host build and JIT footprint. Matching packages use
 the official 25.12.2 default APK format; do not reuse old IPK/kernel modules.
+
+Root payload verification compares the actual SquashFS bytes_used region and
+permits only zero/erased alignment padding to differ between factory UBI and the
+sysupgrade tar. Kernel bytes and filesystem contents still match exactly.
