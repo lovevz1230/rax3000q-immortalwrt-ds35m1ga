@@ -1,18 +1,58 @@
-# RAX3000Q / DS35M1GA ImmortalWrt research build
+# RAX3000-QY official ImmortalWrt custom build
 
-Private build workspace for the DS35M1GA-only QPIC cache-operation port.
+Base: official ImmortalWrt 25.12.2 (4fc16f2985a358bd43bb522e43f05395fcbd6ed5), Linux 6.12.103.
+This is a custom port, not an official prebuilt image. Supported hardware is the verified
+CMCC RAX3000-QY QC.ZD.01 / IPQ5018 / DS35M1GA e5:21 / 256MiB RAM / 128MiB NAND layout.
 
-- Base: ByteArray0/immortalwrt-device-expand commit `25b90764ae9bf7cf43cb57229b98bf2211795b84`, Linux 6.12.87.
-- Port: DS35M1GA-specific cache operations adapted from mark304188/openwrt-rax3000q. Other chip bindings, ECC, DTS and partitions are preserved.
-- `source-bundle.zip` contains the complete reviewed overlay, pinned source/feed revisions, kernel patch, tests, build wrapper, documentation and source attribution.
-- Bundle SHA-256: `4507fd4f7e50f199212826598c87691dbf0e8274725219c44e4f4daa4c57a4eb`.
+## Included
+- Argon 3.1.1, selected as default theme.
+- OpenClash 0.48.002 with Firewall4 dependencies; disabled until user configuration.
+- Mihomo ARM64 1.19.33 in `/etc/openclash/core/clash_meta`, executable and NOT UPX packed.
+- Stable native NVMEM MACs from read-only TZPARAM 0x5d3830 (17 ASCII bytes):
+  WAN eth0 base+0, LAN eth1 base+1, 2.4GHz base+2, 5GHz base+3.
+  No per-unit MAC, calibration or secret is embedded. Explicit user MAC overrides remain user configuration.
+- Original QCA8337 dual CPU topology, explicit DSA conduits, ART calibration offsets,
+  BDFs and smallbuffer ath11k port from the prior verified board reference.
+- DS35M1GA-only NAND support with QPIC 0x84 program load and 4-bit ECC.
 
-The root Actions workflow verifies this hash, unpacks the archive, runs Linux checks, then calls the bundled build.sh. Merely uploading the ZIP without this extraction workflow would not build anything.
+## Build / acceptance
+`bash build.sh /empty/source /empty/output` on Linux with OpenWrt build dependencies.
+Inputs and feeds are locked, not resolved from latest at build time. Full build logs are retained.
+Manual Actions only; no Release publication, deployment or router connection.
+Actual factory UBI and sysupgrade contents must pass `scripts/verify_images.py`.
+Budget: 48MiB / 128KiB = 384 physical blocks; 4 UBI internal + 20 bad reserve;
+actual kernel/rootfs allocations must leave >=67 LEBs (>=8MiB raw data volume).
+UBIFS usable writable capacity is smaller. Additional bad blocks reduce the budget.
+Do not consider a build successful unless BUILD-STATUS.txt says OFFLINE VERIFIED.
 
-Only manual workflow_dispatch is enabled. Builds upload artifacts, not Releases. A successful build must contain initramfs, factory and sysupgrade images plus matching packages/configuration/checksums. Failed runs may upload logs, so an artifact alone is not proof of a successful build.
+## Upgrade boundary
+This project NEVER flashes. Initramfs is a RAM test image and does not persist after reboot.
+Factory UBI is not an OEM web-upgrade image. Sysupgrade is for the existing compatible
+ImmortalWrt NAND installation; the board handler targets the currently mapped rootfs slot
+without changing BOOTCONFIG, ART, TZPARAM or the alternate 48MiB slot.
+Configuration-preserving upgrade should retain current WAN 192.168.0.253 and management rules;
+reset defaults are the standard LAN 192.168.1.1, WAN DHCP with default firewall restrictions.
+Do not assume WAN management is allowed after a factory reset.
 
-The archive's validation record describes its local preparation state; the current remote execution result is shown in Actions. Firmware compilation does not establish hardware boot/read/write correctness or a recovery path.
+The core is 57,475,198 bytes unpacked. Current overlay cannot hold a complete replacement.
+Update the core through a new firmware build, not an assumed successful in-plugin core update.
+No proxy subscription, node, account or password is supplied. Import your own configuration.
+New firmware still requires real hardware RAM boot, network/Wi-Fi and persistence testing;
+offline image verification does not prove bootability, stable runtime MACs or proxy performance.
 
-No workflow connects to a router or performs flashing. This is a community research build, not an official ImmortalWrt release.
+## Source / attribution
+Official base/feeds remain intact except the reviewed overlay. Board DTS, smallbuffers patch
+and BDF files originate from ByteArray0/immortalwrt-device-expand
+25b90764ae9bf7cf43cb57229b98bf2211795b84; original DTS GPL-2.0-or-later OR MIT.
+Dosilicon NAND driver Copyright 2020 Rockchip Electronics Co., Ltd, GPL-2.0;
+QPIC cache-operation selection adapted from mark304188/openwrt-rax3000q.
+Argon: https://github.com/jerrykuku/luci-theme-argon/tree/v3.1.1 (Apache-2.0/MIT).
+OpenClash: https://github.com/vernesong/OpenClash/tree/v0.48.002 (GPL-3.0).
+Mihomo: https://github.com/MetaCubeX/mihomo/tree/v1.19.33 (GPL-3.0).
+Reproducible source inputs and SHA256 are in source.lock.json/apps.lock.json/feeds.conf.lock;
+matching binary packages, full config and source overlay are included with accepted artifacts.
 
-See LICENSE and the archive's NOTICE.md for GPL-2.0-only licensing and upstream attribution.
+Runtime MAC diagnostics: `/tmp/rax-mac-status` and `logread -e rax-qy`. Invalid or
+inconsistent factory records explicitly report failure; this does not claim the generic
+NVMEM driver rejects every invalid raw base before applying an index. No addresses
+are changed by the audit. Wi-Fi addresses and retained overrides need hardware checks.
