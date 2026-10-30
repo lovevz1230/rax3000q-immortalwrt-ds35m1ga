@@ -1,4 +1,4 @@
-name: RAX3000Q DS35M1GA research build
+name: RAX QY official 25.12.2 Argon OpenClash
 
 on:
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, pathlib, zipfile
           archive = pathlib.Path('source-bundle.zip')
-          expected = '4507fd4f7e50f199212826598c87691dbf0e8274725219c44e4f4daa4c57a4eb'
+          expected = '580987367cc0dac518d0d21b758ef26eec46cbf9a6e46902da753cd78a3c6b00'
           if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
               raise SystemExit('Source bundle checksum mismatch')
           with zipfile.ZipFile(archive) as z:
@@ -52,7 +52,7 @@ jobs:
           sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib \
             g++-multilib gettext git libncurses-dev libssl-dev python3 python3-setuptools \
             rsync unzip zlib1g-dev file wget curl ca-certificates patch perl time \
-            swig subversion libelf-dev libpython3-dev libyaml-dev device-tree-compiler \
+            squashfs-tools u-boot-tools swig subversion libelf-dev libpython3-dev libyaml-dev device-tree-compiler \
             bzip2 xz-utils zstd jq shellcheck
 
       - name: Test patch installer and chip operation selection
@@ -87,7 +87,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: rax3000q-ds35m1ga-r1-${{ github.run_number }}
+          name: rax-qy-official-25.12.2-r2-${{ github.run_number }}
           path: artifacts/
           if-no-files-found: warn
           retention-days: 14
