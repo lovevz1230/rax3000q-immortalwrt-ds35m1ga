@@ -39,7 +39,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, pathlib, zipfile
           archive = pathlib.Path('source-bundle.zip')
-          expected = '0a5ef88e4da84e1e0857179cec74f1c8a2461e7b0d40078acc3f731856c57bc2'
+          expected = '6da7a4d6fd5867b55634191c9e8e9c0b5585578b62acf12f67e97164fd79df65'
           if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
               raise SystemExit('Source bundle checksum mismatch')
           with zipfile.ZipFile(archive) as z:
