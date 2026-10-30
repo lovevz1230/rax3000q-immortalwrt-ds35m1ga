@@ -61,3 +61,10 @@ If actual capacity fails, the build may omit the optional alternate zashboard UI
 keeping the default metacubexd, core and rule data, then rebuild images using the
 same compiled toolchain. Any trim is recorded in optional-trim.txt. If still too
 large, acceptance fails and candidates are quarantined as UNVERIFIED/DO NOT FLASH.
+
+Argon3 supplies its integrated settings and argon-config translation domain; the
+retired standalone luci-app-argon-config feed symlink is omitted to prevent duplicate
+APK catalogs. Actual generated package metadata is checked before compilation.
+Ruby YJIT is disabled: OpenClash YAML processing retains the standard interpreter
+and avoids an unnecessary Rust host build and JIT footprint. Matching packages use
+the official 25.12.2 default APK format; do not reuse old IPK/kernel modules.
