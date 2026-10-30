@@ -56,3 +56,8 @@ Runtime MAC diagnostics: `/tmp/rax-mac-status` and `logread -e rax-qy`. Invalid 
 inconsistent factory records explicitly report failure; this does not claim the generic
 NVMEM driver rejects every invalid raw base before applying an index. No addresses
 are changed by the audit. Wi-Fi addresses and retained overrides need hardware checks.
+
+If actual capacity fails, the build may omit the optional alternate zashboard UI,
+keeping the default metacubexd, core and rule data, then rebuild images using the
+same compiled toolchain. Any trim is recorded in optional-trim.txt. If still too
+large, acceptance fails and candidates are quarantined as UNVERIFIED/DO NOT FLASH.
