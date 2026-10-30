@@ -39,7 +39,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, pathlib, zipfile
           archive = pathlib.Path('source-bundle.zip')
-          expected = '580987367cc0dac518d0d21b758ef26eec46cbf9a6e46902da753cd78a3c6b00'
+          expected = '0a5ef88e4da84e1e0857179cec74f1c8a2461e7b0d40078acc3f731856c57bc2'
           if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
               raise SystemExit('Source bundle checksum mismatch')
           with zipfile.ZipFile(archive) as z:
@@ -73,6 +73,9 @@ jobs:
           while sleep 300; do
             date -u
             df -h /
+            if [[ -f "$GITHUB_WORKSPACE/artifacts/build.log" ]]; then
+              tail -n 5 "$GITHUB_WORKSPACE/artifacts/build.log"
+            fi
           done &
           monitor_pid=$!
           stop_monitor() { kill "$monitor_pid" 2>/dev/null || true; }
