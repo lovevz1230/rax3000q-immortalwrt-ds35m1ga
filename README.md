@@ -75,3 +75,8 @@ the official 25.12.2 default APK format; do not reuse old IPK/kernel modules.
 Root payload verification compares the actual SquashFS bytes_used region and
 permits only zero/erased alignment padding to differ between factory UBI and the
 sysupgrade tar. Kernel bytes and filesystem contents still match exactly.
+
+ROM inspection excludes the /dev subtree when extracting on an unprivileged
+Linux runner. A device-node creation error is not an image defect; all other
+unsquashfs errors still stop verification. The regression fixture reproduces
+the original /dev/console failure before checking successful filtered extraction.
